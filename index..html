@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday, Namu! 💖</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class', // Enable dark mode
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-dark': '#1a1a2e', // Deep blue/purple for background
+                        'accent-pink': '#ff496e', // Glowing heart color
+                    },
+                    // Custom animation for glowing effect
+                    animation: {
+                        'glow': 'glow 1.5s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        glow: {
+                            '0%': { filter: 'drop-shadow(0 0 1px #ff496e)' },
+                            '100%': { filter: 'drop-shadow(0 0 10px #ff496e)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    
+    <style>
+        /* Ensure the heart container is full screen and transparent to pointer events */
+        #heart-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden; 
+        }
+        /* Style the surprise wrapper to contain the absolute positioned cartoon */
+        #surprise-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 380px; /* Adjust size of cartoon box */
+            height: 380px; 
+            margin-bottom: 2rem;
+            opacity: 0; /* Start hidden for GSAP reveal */
+        }
+    </style>
+</head>
+
+<body class="dark bg-primary-dark text-white min-h-screen overflow-hidden">
+    
+    <audio id="lofi-music" loop>
+        <source src="lofi-track.mp3" type="audio/mp3">
+        Your browser does not support the audio element.
+    </audio>
+
+    <div class="relative z-10 flex flex-col items-center justify-center h-screen p-4 text-center">
+        
+        <div id="surprise-wrapper">
+            
+            <div id="loading-screen" class="absolute inset-0 flex flex-col items-center justify-center p-8 bg-black/50 backdrop-blur-sm rounded-xl shadow-2xl border-4 border-gray-600">
+                <i id="loading-icon" class="fas fa-spinner fa-spin text-accent-pink text-4xl mb-4"></i>
+                <p class="text-xl font-semibold">Initializing Animation Surprise...</p>
+                <p class="text-sm mt-2 text-gray-400">Loading your love story in 3... 2... 1...</p>
+            </div>
+            
+            <div id="cartoon-container" class="opacity-0 scale-50 absolute inset-0 hidden">
+                <img src="cartoon-couple.gif" alt="Animated Cartoon Couple" class="w-full h-full object-cover rounded-xl shadow-2xl border-4 border-accent-pink animate-glow">
+            </div>
+            
+        </div>
+
+        <h1 id="bday-message" class="text-4xl sm:text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-300 to-accent-pink opacity-0 translate-y-10">
+            Happy Birthday, My Beloved Namu!
+        </h1>
+        
+        <p id="bday-subtext" class="mt-4 text-xl sm:text-2xl text-gray-300 max-w-2xl opacity-0">
+            My dearest Namu, Happy Birthday. You weren't just a wish; you were the beautiful dream I never knew how to ask for. My heart belongs to you, today and forever. **I love you.**
+        </p>
+
+        <button id="music-toggle" class="mt-8 text-2xl text-gray-400 hover:text-accent-pink transition-colors opacity-0">
+            <i class="fas fa-play"></i> <span>Music Off</span>
+        </button>
+    </div>
+
+    <div id="heart-container" class="absolute inset-0 z-0">
+        </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const music = document.getElementById('lofi-music');
+            const toggleButton = document.getElementById('music-toggle');
+            const musicIcon = toggleButton.querySelector('i');
+            const musicText = toggleButton.querySelector('span');
+
+            // --- 1. Floating Heart Animation Logic ---
+            function createHeart() {
+                const heart = document.createElement('i');
+                // Use custom glow animation class and Tailwind colors/size
+                heart.className = 'fas fa-heart text-accent-pink absolute animate-glow'; 
+                
+                const size = Math.random() * 20 + 10; // 10px to 30px
+                heart.style.fontSize = `${size}px`;
+                heart.style.left = `${Math.random() * 100}vw`; 
+                heart.style.bottom = '-50px'; 
+                heart.style.opacity = '0';
+                
+                document.getElementById('heart-container').appendChild(heart);
+
+                // GSAP animation for floating (looping motion)
+                gsap.to(heart, {
+                    y: -1200, // Move high above the screen
+                    opacity: 0,
+                    rotation: Math.random() * 360,
+                    scale: 0.5 + Math.random(),
+                    duration: Math.random() * 6 + 6, // Duration between 6 and 12 seconds
+                    ease: 'power1.inOut',
+                    delay: Math.random() * 3, // Stagger the start time
+                    onComplete: () => {
+                        heart.remove(); 
+                        createHeart(); // Recursively create a new one
+                    }
+                });
+            }
+
+            // Generate the initial set of hearts
+            for (let i = 0; i < 30; i++) { 
+                createHeart();
+            }
+
+            // --- 2. Content Entrance Animation (GSAP Timeline with Reveal) ---
+            gsap.timeline({ defaults: { ease: 'power3.out' } })
+                // Step 0: Fade in the wrapper element
+                .to('#surprise-wrapper', { duration: 0.5, opacity: 1 })
+
+                // Step 1: Loading screen is shown (default state)
+                
+                // Step 2: WAIT for a moment, then fade out the loading screen
+                .to('#loading-screen', { 
+                    duration: 0.5, 
+                    opacity: 0, 
+                    scale: 0.5, 
+                    onComplete: () => {
+                        document.getElementById('loading-screen').style.display = 'none'; // Hide placeholder
+                        document.getElementById('cartoon-container').style.display = 'block'; // Show cartoon container
+                    }
+                }, "+=2") // Wait 2 seconds before fading out
+                
+                // Step 3: Reveal the Cartoon with a big flourish (Scale + Opacity)
+                .fromTo('#cartoon-container', { opacity: 0, scale: 0.5 }, { 
+                    duration: 1.5, 
+                    opacity: 1, 
+                    scale: 1 
+                }, '<') // Start this simultaneously with the fade-out above
+                
+                // Step 4: Continue with the text reveal 
+                .to('#bday-message', { 
+                    duration: 1, 
+                    opacity: 1, 
+                    y: 0 
+                }, '-=0.5') 
+                .to('#bday-subtext', { 
+                    duration: 1, 
+                    opacity: 1, 
+                    y: 0 
+                }, '-=0.7')
+                .to('#music-toggle', {
+                    duration: 0.5,
+                    opacity: 1,
+                    y: 0
+                }, '-=0.5'); 
+
+            // --- 3. Music Interaction Logic ---
+            
+            // Due to browser policies, music must be triggered by a user action.
+            // We use the first click anywhere to try and start the music.
+            document.addEventListener('click', () => {
+                if (music.paused) {
+                    music.play().then(() => {
+                        // Success: Music started
+                        musicIcon.className = 'fas fa-pause';
+                        musicText.textContent = 'Music On';
+                    }).catch(e => {
+                        // Failure (still blocked): Keep as "Music Off"
+                        console.log("Autoplay blocked/failed on initial click.");
+                    });
+                }
+            }, { once: true }); 
+
+            // Toggle functionality for the dedicated button
+            toggleButton.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (music.paused) {
+                    music.play();
+                    musicIcon.className = 'fas fa-pause';
+                    musicText.textContent = 'Music On';
+                } else {
+                    music.pause();
+                    musicIcon.className = 'fas fa-play';
+                    musicText.textContent = 'Music Off';
+                }
+            });
+
+        });
+    </script>
+
+</body>
+</html>
